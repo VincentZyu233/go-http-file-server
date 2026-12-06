@@ -48,7 +48,12 @@ func main() {
 		return
 	}
 
-	absDir, err := filepath.Abs(*dir)
+	targetDir := *dir
+	if flag.NArg() > 0 && targetDir == "." {
+		targetDir = flag.Arg(0)
+	}
+
+	absDir, err := filepath.Abs(targetDir)
 	if err != nil {
 		log.Fatalf("resolve dir: %v", err)
 	}

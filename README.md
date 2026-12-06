@@ -7,16 +7,39 @@
 - 单文件零依赖部署，支持 HTTP `Range` 断点续传
 - 按名称、大小、修改时间升序 / 降序排序
 - 实时文件名搜索过滤、面包屑导航、一键复制下载链接
-- 浅色 / 深色主题切换，内嵌公共 CDN `LXGW WenKai` 字体
+- 浅色 / 深色 / 跟随系统主题切换，内置 `LXGW WenKai` / 系统字体切换
+
+## 一键安装（走本地代理 `127.0.0.1:7890`）
+
+安装后会自动全局注册 `go-http-file-server` 与简写指令 `ghfs`。
+
+### PowerShell (Windows x64)
+
+```powershell
+$env:HTTP_PROXY="http://127.0.0.1:7890"; $env:HTTPS_PROXY="http://127.0.0.1:7890"; irm https://raw.githubusercontent.com/VincentZyu233/go-http-file-server/main/scripts/install.ps1 | iex
+```
+
+### Bash (Linux x64)
+
+```bash
+export HTTP_PROXY="http://127.0.0.1:7890" HTTPS_PROXY="http://127.0.0.1:7890"; curl -fsSL https://raw.githubusercontent.com/VincentZyu233/go-http-file-server/main/scripts/install.sh | bash
+```
 
 ## 使用
 
 ```bash
-./go-http-file-server --dir /data/archive/packs --port 5245 --title "Packs"
+# 默认共享当前目录，端口 5245
+ghfs
+
+# 指定目录
+ghfs /data/archive/packs
+
+# 完整参数
+go-http-file-server --dir /data/archive/packs --port 5245 --title "Packs"
 ```
 
 常用参数：
-- `--dir`：要共享的目录（默认 `.`）
+- `--dir`：要共享的目录（默认 `.`，也可直接作为位置参数 `ghfs <path>` 传入）
 - `--host`：监听地址（默认 `0.0.0.0`）
 - `--port`：监听端口（默认 `5245`）
 - `--title`：页面标题（默认 `File Server`）
