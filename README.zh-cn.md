@@ -39,6 +39,13 @@ export HTTPS_PROXY="http://127.0.0.1:7890"
 curl -fsSL https://raw.githubusercontent.com/VincentZyu233/go-http-file-server/main/scripts/install.sh | bash
 ```
 
+> [!TIP]
+> 如果你已经配置好了 `proxychains4`，可以直接使用：
+>
+> ```bash
+> proxychains4 curl -fsSL https://raw.githubusercontent.com/VincentZyu233/go-http-file-server/main/scripts/install.sh | proxychains4 bash
+> ```
+
 ## 🚀 使用
 
 ```bash
