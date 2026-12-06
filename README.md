@@ -1,6 +1,7 @@
 # 📁 go-http-file-server
 
-**English** | [简体中文](./README.zh-cn.md)
+> **[📖 English](README.md)**
+> **[📖 简体中文(大陆)](README.zh-cn.md)**
 
 ![Go Version](https://img.shields.io/badge/Go-%3E%3D%201.22-00ADD8?logo=go&logoColor=white)
 ![GitHub Release](https://img.shields.io/github/v/release/VincentZyu233/go-http-file-server?color=00ADD8)
