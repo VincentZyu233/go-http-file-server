@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>File Server</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css" />
+  <style>
+    :root {
+      --bg: #f7f8fa;
+      --surface: #ffffff;
+      --surface-hover: #f3f4f6;
+      --border: #e5e7eb;
+      --text: #111827;
+      --text-muted: #6b7280;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.08);
+      --folder: #d97706;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --font-sans: "LXGW WenKai", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-sys: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-active: var(--font-sans);
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-font="system"] {
+      --font-active: var(--font-sys);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-hover: #1f242d;
+      --border: #30363d;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-soft: rgba(88, 166, 255, 0.12);
+      --folder: #e3b341;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-active);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font-family: var(--font-active);
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .count-badge {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-input {
+      width: 220px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+    }
+
+    .breadcrumbs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      box-shadow: var(--shadow);
+    }
+
+    .crumb {
+      color: var(--accent);
+      text-decoration: none;
+      padding: 2px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .crumb:hover {
+      background: var(--accent-soft);
+    }
+
+    .crumb.current {
+      color: var(--text);
+      font-weight: 600;
+      cursor: default;
+    }
+
+    .crumb.current:hover {
+      background: transparent;
+    }
+
+    .crumb-sep {
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    th, td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    thead th {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg);
+      user-select: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    thead th:hover {
+      color: var(--text);
+    }
+
+    thead th.no-sort {
+      cursor: default;
+    }
+
+    .col-name { width: 54%; }
+    .col-size { width: 14%; text-align: right; }
+    .col-time { width: 22%; text-align: right; }
+    .col-act  { width: 10%; text-align: right; }
+
+    td.col-size, td.col-time {
+      font-family: var(--font-active);
+      font-variant-numeric: tabular-nums;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      transition: background 0.1s;
+    }
+
+    tbody tr:hover {
+      background: var(--surface-hover);
+    }
+
+    .item-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      text-decoration: none;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .item-link:hover {
+      color: var(--accent);
+    }
+
+    .icon {
+      flex-shrink: 0;
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+    }
+
+    .icon.folder {
+      color: var(--folder);
+    }
+
+    .sort-ind {
+      display: inline-block;
+      margin-left: 4px;
+      font-size: 11px;
+      color: var(--accent);
+    }
+
+    .copy-btn {
+      padding: 3px 8px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      color: var(--text);
+      border-color: var(--text-muted);
+    }
+
+    .empty {
+      padding: 40px 16px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      background: var(--text);
+      color: var(--bg);
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    @media (max-width: 680px) {
+      .col-time, .col-act { display: none; }
+      .col-name { width: 72%; }
+      .col-size { width: 28%; }
+      .search-input { width: 150px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="title-group">
+        <h1 id="page-title">File Server</h1>
+        <span class="count-badge" id="item-count"></span>
+      </div>
+      <div class="controls">
+        <input class="search-input" id="search" type="search" placeholder="过滤文件名..." autocomplete="off" />
+        <button class="btn" id="font-toggle" type="button" title="切换字体">LXGW 字体</button>
+        <button class="btn" id="theme-toggle" type="button" title="切换主题">跟随系统</button>
+      </div>
+    </header>
+
+    <nav class="breadcrumbs" id="breadcrumbs"></nav>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-name" data-sort="name">名称<span class="sort-ind" id="ind-name"></span></th>
+            <th class="col-size" data-sort="size">大小<span class="sort-ind" id="ind-size"></span></th>
+            <th class="col-time" data-sort="time">修改时间<span class="sort-ind" id="ind-time"></span></th>
+            <th class="col-act no-sort">操作</th>
+          </tr>
+        </thead>
+        <tbody id="file-list">
+          <tr><td colspan="4" class="empty">加载中...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已复制链接</div>
+
+  <script>
+    const state = {
+      path: "/",
+      items: [],
+      sortBy: "name",
+      sortOrder: "asc",
+      query: ""
+    };
+
+    const folderSVG = '<svg class="icon folder" viewBox="0 0 16 16" fill="currentColor"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"/></svg>';
+    const fileSVG = '<svg class="icon" viewBox="0 0 16 16" fill="currentColor"><path d="M2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h9.5a.25.25 0 0 0 .25-.25V6h-2.75A1.75 1.75 0 0 1 9 4.25V1.5Zm6.75.062V4.25c0 .138.112.25.25.25h2.688l-.011-.013-2.914-2.914-.013-.011Z"/></svg>';
+
+    const THEME_MODES = ["system", "light", "dark"];
+    const THEME_LABELS = { system: "跟随系统", light: "白天", dark: "黑夜" };
+    const mediaDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
+
+    function applyTheme(mode) {
+      const resolved = mode === "system" ? (mediaDark && mediaDark.matches ? "dark" : "light") : mode;
+      document.documentElement.setAttribute("data-theme", resolved);
+      document.getElementById("theme-toggle").textContent = THEME_LABELS[mode];
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem("theme-mode");
+      const mode = THEME_MODES.includes(saved) ? saved : "system";
+      applyTheme(mode);
+      if (mediaDark && mediaDark.addEventListener) {
+        mediaDark.addEventListener("change", () => {
+          const curr = localStorage.getItem("theme-mode") || "system";
+          if (curr === "system") applyTheme("system");
+        });
+      }
+    }
+
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      const curr = localStorage.getItem("theme-mode") || "system";
+      const next = THEME_MODES[(THEME_MODES.indexOf(curr) + 1) % THEME_MODES.length];
+      localStorage.setItem("theme-mode", next);
+      applyTheme(next);
+    });
+
+    function applyFont(mode) {
+      document.documentElement.setAttribute("data-font", mode);
+      document.getElementById("font-toggle").textContent = mode === "system" ? "系统字体" : "LXGW 字体";
+    }
+
+    function initFont() {
+      const saved = localStorage.getItem("font-mode");
+      const mode = saved === "system" ? "system" : "lxgw";
+      applyFont(mode);
+    }
+
+    document.getElementById("font-toggle").addEventListener("click", () => {
+      const curr = localStorage.getItem("font-mode") === "system" ? "system" : "lxgw";
+      const next = curr === "lxgw" ? "system" : "lxgw";
+      localStorage.setItem("font-mode", next);
+      applyFont(next);
+    });
+
+    function formatSize(bytes) {
+      if (bytes === 0) return "0 B";
+      const units = ["B", "KB", "MB", "GB", "TB"];
+      const i = Math.floor(Math.log(bytes) / Math.log(1024));
+      return (bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 2) + " " + units[i];
+    }
+
+    function formatTime(unixSec) {
+      const d = new Date(unixSec * 1000);
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function encodePath(p) {
+      return p.split("/").map(encodeURIComponent).join("/");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 1600);
+    }
+
+    function renderBreadcrumbs() {
+      const nav = document.getElementById("breadcrumbs");
+      const parts = state.path.split("/").filter(Boolean);
+      let html = `<a class="crumb ${parts.length === 0 ? "current" : ""}" data-path="/">根目录</a>`;
+      let acc = "";
+      parts.forEach((part, idx) => {
+        acc += "/" + part;
+        const isLast = idx === parts.length - 1;
+        html += `<span class="crumb-sep">/</span>`;
+        html += `<a class="crumb ${isLast ? "current" : ""}" data-path="${acc}">${escapeHTML(part)}</a>`;
+      });
+      nav.innerHTML = html;
+      nav.querySelectorAll(".crumb:not(.current)").forEach((a) => {
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          navigate(a.getAttribute("data-path"), true);
+        });
+      });
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function renderList() {
+      const tbody = document.getElementById("file-list");
+      const q = state.query.trim().toLowerCase();
+      let list = state.items.filter((it) => !q || it.name.toLowerCase().includes(q));
+
+      list.sort((a, b) => {
+        if (a.isDir !== b.isDir) return a.isDir ? -1 : 1;
+        let cmp = 0;
+        if (state.sortBy === "name") {
+          cmp = a.name.localeCompare(b.name, "zh-CN", { numeric: true, sensitivity: "base" });
+        } else if (state.sortBy === "size") {
+          cmp = a.size - b.size;
+        } else if (state.sortBy === "time") {
+          cmp = a.modTime - b.modTime;
+        }
+        return state.sortOrder === "asc" ? cmp : -cmp;
+      });
+
+      ["name", "size", "time"].forEach((k) => {
+        const el = document.getElementById("ind-" + k);
+        el.textContent = state.sortBy === k ? (state.sortOrder === "asc" ? "↑" : "↓") : "";
+      });
+
+      document.getElementById("item-count").textContent = `${list.length} 项`;
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="empty">当前目录为空或无匹配项</td></tr>`;
+        return;
+      }
+
+      const base = state.path === "/" ? "" : state.path;
+      tbody.innerHTML = list.map((item) => {
+        const fullPath = base + "/" + item.name;
+        const href = encodePath(fullPath) + (item.isDir ? "/" : "");
+        const icon = item.isDir ? folderSVG : fileSVG;
+        const sizeText = item.isDir ? "-" : formatSize(item.size);
+        const timeText = formatTime(item.modTime);
+        return `
+          <tr>
+            <td class="col-name">
+              <a class="item-link" href="${href}" data-dir="${item.isDir}" data-path="${escapeHTML(fullPath)}">
+                ${icon}<span>${escapeHTML(item.name)}${item.isDir ? "/" : ""}</span>
+              </a>
+            </td>
+            <td class="col-size">${sizeText}</td>
+            <td class="col-time">${timeText}</td>
+            <td class="col-act">
+              ${item.isDir ? "" : `<button class="copy-btn" type="button" data-url="${href}">复制</button>`}
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll('a[data-dir="true"]').forEach((a) => {
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          navigate(a.getAttribute("data-path"), true);
+        });
+      });
+
+      tbody.querySelectorAll(".copy-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const url = new URL(btn.getAttribute("data-url"), window.location.origin).href;
+          try {
+            await navigator.clipboard.writeText(url);
+            showToast("已复制下载链接");
+          } catch {
+            showToast("复制失败");
+          }
+        });
+      });
+    }
+
+    async function loadDir(targetPath) {
+      const tbody = document.getElementById("file-list");
+      tbody.innerHTML = `<tr><td colspan="4" class="empty">加载中...</td></tr>`;
+      try {
+        const resp = await fetch(`/api/list?path=${encodeURIComponent(targetPath)}`);
+        if (!resp.ok) throw new Error(resp.statusText);
+        const data = await resp.json();
+        state.path = data.path || "/";
+        state.items = data.items || [];
+        document.title = data.title || "File Server";
+        document.getElementById("page-title").textContent = data.title || "File Server";
+        renderBreadcrumbs();
+        renderList();
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="4" class="empty">加载失败: ${escapeHTML(err.message)}</td></tr>`;
+      }
+    }
+
+    function navigate(targetPath, push) {
+      const norm = targetPath === "/" ? "/" : "/" + targetPath.replace(/^\/+|\/+$/g, "");
+      if (push) {
+        const url = norm === "/" ? "/" : encodePath(norm) + "/";
+        history.pushState({ path: norm }, "", url);
+      }
+      loadDir(norm);
+    }
+
+    document.querySelectorAll("thead th[data-sort]").forEach((th) => {
+      th.addEventListener("click", () => {
+        const key = th.getAttribute("data-sort");
+        if (state.sortBy === key) {
+          state.sortOrder = state.sortOrder === "asc" ? "desc" : "asc";
+        } else {
+          state.sortBy = key;
+          state.sortOrder = key === "name" ? "asc" : "desc";
+        }
+        renderList();
+      });
+    });
+
+    document.getElementById("search").addEventListener("input", (e) => {
+      state.query = e.target.value;
+      renderList();
+    });
+
+    window.addEventListener("popstate", () => {
+      const p = decodeURIComponent(window.location.pathname).replace(/\/+$/, "") || "/";
+      loadDir(p);
+    });
+
+    initTheme();
+    initFont();
+    const initPath = decodeURIComponent(window.location.pathname).replace(/\/+$/, "") || "/";
+    loadDir(initPath);
+  </script>
+</body>
+</html>

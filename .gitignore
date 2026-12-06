@@ -1,0 +1,5 @@
+*.exe
+go-http-file-server
+go-http-file-server-*
+dist/
+.DS_Store
