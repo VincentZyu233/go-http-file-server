@@ -37,7 +37,6 @@ func main() {
 	dir := flag.String("dir", ".", "directory to serve")
 	host := flag.String("host", "0.0.0.0", "listen host")
 	port := flag.Int("port", 5245, "listen port")
-	title := flag.String("title", "go-http-file-server", "page title")
 	showVer := flag.Bool("version", false, "print version and exit")
 	flag.Parse()
 
@@ -125,7 +124,7 @@ func main() {
 		w.Header().Set("Cache-Control", "no-store")
 		_ = json.NewEncoder(w).Encode(ListResponse{
 			Path:  cleanRel,
-			Title: *title,
+			Title: "go-http-file-server",
 			Items: items,
 		})
 	})
