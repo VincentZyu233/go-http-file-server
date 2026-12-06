@@ -66,6 +66,27 @@ Flags:
 - `--version`: print version and exit
 - `--help`: show help message
 
+## 🔌 Endpoints
+
+| Path | Method | Description |
+| :--- | :--- | :--- |
+| `/api/list?path=/` | `GET` | Return directory listing JSON (`path`, `title`, `items`) |
+| `/__ghfs/*` | `GET` | Serve embedded frontend static assets (`style.css`, `app.js`) |
+| `/*` | `GET` / `HEAD` | Serve `index.html` for directories, or file content with `Range` support |
+
+Example response from `/api/list`:
+
+```json
+{
+  "path": "/",
+  "title": "go-http-file-server",
+  "items": [
+    { "name": "docs", "isDir": true, "size": 0, "modTime": 1796538000 },
+    { "name": "app.zip", "isDir": false, "size": 1048576, "modTime": 1796538000 }
+  ]
+}
+```
+
 ## 🛠️ Local Build
 
 ```bash

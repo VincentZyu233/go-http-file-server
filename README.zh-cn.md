@@ -66,6 +66,27 @@ go-http-file-server --dir /data/archive/packs --port 5245
 - `--version`：查看版本号
 - `--help`：查看帮助信息
 
+## 🔌 接口说明
+
+| 路径 | 方法 | 说明 |
+| :--- | :--- | :--- |
+| `/api/list?path=/` | `GET` | 返回目录列表 JSON（`path`、`title`、`items`） |
+| `/__ghfs/*` | `GET` | 提供内置前端静态资源（`style.css`、`app.js`） |
+| `/*` | `GET` / `HEAD` | 目录返回 `index.html`，文件通过 `http.ServeFile` 下载（支持 `Range`） |
+
+`/api/list` 返回示例：
+
+```json
+{
+  "path": "/",
+  "title": "go-http-file-server",
+  "items": [
+    { "name": "docs", "isDir": true, "size": 0, "modTime": 1796538000 },
+    { "name": "app.zip", "isDir": false, "size": 1048576, "modTime": 1796538000 }
+  ]
+}
+```
+
 ## 🛠️ 本地构建
 
 ```bash
