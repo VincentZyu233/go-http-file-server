@@ -1,8 +1,13 @@
 $ErrorActionPreference = "Stop"
 
 $Repo = "VincentZyu233/go-http-file-server"
-$Release = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest"
-$Tag = $Release.tag_name
+$Resp = Invoke-WebRequest -Uri "https://github.com/$Repo/releases/latest" -MaximumRedirection 0 -ErrorAction SilentlyContinue
+if ($Resp -and $Resp.Headers.Location) {
+    $Tag = ($Resp.Headers.Location -split "/")[-1]
+} else {
+    $Release = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest"
+    $Tag = $Release.tag_name
+}
 if (-not $Tag) {
     throw "Failed to fetch latest release tag"
 }

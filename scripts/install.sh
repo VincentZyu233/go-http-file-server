@@ -2,9 +2,10 @@
 set -euo pipefail
 
 REPO="VincentZyu233/go-http-file-server"
-TAG="$(curl -fsSL "https://api.github.com/repos/${REPO}/releases/latest" | grep -oE '"tag_name":\s*"[^"]+"' | head -n1 | cut -d'"' -f4)"
+LATEST_URL="$(curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/${REPO}/releases/latest")"
+TAG="${LATEST_URL##*/}"
 
-if [ -z "$TAG" ]; then
+if [ -z "$TAG" ] || [ "$TAG" = "latest" ]; then
   echo "Failed to fetch latest release tag" >&2
   exit 1
 fi
