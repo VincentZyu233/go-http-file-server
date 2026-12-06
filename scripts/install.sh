@@ -37,4 +37,4 @@ mv -f "$TMP_FILE" "${BIN_DIR}/go-http-file-server"
 ln -sf "${BIN_DIR}/go-http-file-server" "${BIN_DIR}/ghfs"
 
 echo -e "${GREEN}✅ Installed ${TAG} to ${BIN_DIR}/go-http-file-server (alias: ghfs)${NC}"
-echo -e "${YELLOW}💡 Usage: ghfs [path]  (default: current directory)${NC}"
+echo -e "${YELLOW}💡 Usage: ghfs [--dir <path>] [--port 5245]  (default: current directory)${NC}"

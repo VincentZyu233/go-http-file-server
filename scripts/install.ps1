@@ -38,4 +38,4 @@ if ($Parts -notcontains $InstallDir) {
 }
 
 Write-Host "✅ Installed $Tag to $MainExe (alias: ghfs)" -ForegroundColor Green
-Write-Host "💡 Usage: ghfs [path]  (default: current directory)" -ForegroundColor Yellow
+Write-Host "💡 Usage: ghfs [--dir <path>] [--port 5245]  (default: current directory)" -ForegroundColor Yellow
