@@ -2,4 +2,7 @@
 go-http-file-server
 go-http-file-server-*
 dist/
+build/
+bin/
+temp/
 .DS_Store

@@ -20,8 +20,6 @@ import (
 //go:embed web/*
 var webFS embed.FS
 
-var version = "0.1.0"
-
 type FileItem struct {
 	Name    string `json:"name"`
 	IsDir   bool   `json:"isDir"`
@@ -39,7 +37,7 @@ func main() {
 	dir := flag.String("dir", ".", "directory to serve")
 	host := flag.String("host", "0.0.0.0", "listen host")
 	port := flag.Int("port", 5245, "listen port")
-	title := flag.String("title", "File Server", "page title")
+	title := flag.String("title", "go-http-file-server", "page title")
 	showVer := flag.Bool("version", false, "print version and exit")
 	flag.Parse()
 
@@ -72,6 +70,8 @@ func main() {
 	}
 
 	mux := http.NewServeMux()
+
+	mux.Handle("/__ghfs/", http.StripPrefix("/__ghfs/", http.FileServer(http.FS(webSub))))
 
 	mux.HandleFunc("/api/list", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {

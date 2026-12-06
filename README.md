@@ -16,13 +16,17 @@
 ### PowerShell (Windows x64)
 
 ```powershell
-$env:HTTP_PROXY="http://127.0.0.1:7890"; $env:HTTPS_PROXY="http://127.0.0.1:7890"; irm https://raw.githubusercontent.com/VincentZyu233/go-http-file-server/main/scripts/install.ps1 | iex
+$env:HTTP_PROXY="http://127.0.0.1:7890"
+$env:HTTPS_PROXY="http://127.0.0.1:7890"
+irm https://raw.githubusercontent.com/VincentZyu233/go-http-file-server/main/scripts/install.ps1 | iex
 ```
 
 ### Bash (Linux x64)
 
 ```bash
-export HTTP_PROXY="http://127.0.0.1:7890" HTTPS_PROXY="http://127.0.0.1:7890"; curl -fsSL https://raw.githubusercontent.com/VincentZyu233/go-http-file-server/main/scripts/install.sh | bash
+export HTTP_PROXY="http://127.0.0.1:7890"
+export HTTPS_PROXY="http://127.0.0.1:7890"
+curl -fsSL https://raw.githubusercontent.com/VincentZyu233/go-http-file-server/main/scripts/install.sh | bash
 ```
 
 ## 使用
@@ -44,3 +48,11 @@ go-http-file-server --dir /data/archive/packs --port 5245 --title "Packs"
 - `--port`：监听端口（默认 `5245`）
 - `--title`：页面标题（默认 `File Server`）
 - `--version`：查看版本号
+
+## 本地构建
+
+```bash
+python scripts/build.py
+```
+
+产物会输出到 `build/` 目录（已加入 `.gitignore`），包含 `linux-amd64` 与 `windows-amd64.exe`，GitHub Actions Release CI 亦复用此脚本。
