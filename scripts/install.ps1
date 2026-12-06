@@ -1,6 +1,7 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 
 $Repo = "VincentZyu233/go-http-file-server"
+Write-Host "🔍 Checking latest release for $Repo..." -ForegroundColor Cyan
 $Resp = Invoke-WebRequest -Uri "https://github.com/$Repo/releases/latest" -MaximumRedirection 0 -ErrorAction SilentlyContinue
 if ($Resp -and $Resp.Headers.Location) {
     $Tag = ($Resp.Headers.Location -split "/")[-1]
@@ -9,6 +10,7 @@ if ($Resp -and $Resp.Headers.Location) {
     $Tag = $Release.tag_name
 }
 if (-not $Tag) {
+    Write-Host "❌ Failed to fetch latest release tag" -ForegroundColor Red
     throw "Failed to fetch latest release tag"
 }
 
@@ -21,7 +23,7 @@ New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
 $MainExe = Join-Path $InstallDir "go-http-file-server.exe"
 $AliasExe = Join-Path $InstallDir "ghfs.exe"
 
-Write-Host "Downloading $Url ..."
+Write-Host "⬇️ Downloading $Url ..." -ForegroundColor Blue
 Invoke-WebRequest -Uri $Url -OutFile $MainExe
 Copy-Item -Force $MainExe $AliasExe
 
@@ -32,8 +34,8 @@ if ($Parts -notcontains $InstallDir) {
     $NewPath = ($Parts + $InstallDir) -join ";"
     [Environment]::SetEnvironmentVariable("Path", $NewPath, "User")
     $env:Path = "$env:Path;$InstallDir"
-    Write-Host "Added $InstallDir to User PATH (restart terminal if needed)."
+    Write-Host "➕ Added $InstallDir to User PATH (restart terminal if needed)." -ForegroundColor Yellow
 }
 
-Write-Host "Installed $Tag to $MainExe (alias: ghfs)"
-Write-Host "Usage: ghfs [path]  (default: current directory)"
+Write-Host "✅ Installed $Tag to $MainExe (alias: ghfs)" -ForegroundColor Green
+Write-Host "💡 Usage: ghfs [path]  (default: current directory)" -ForegroundColor Yellow

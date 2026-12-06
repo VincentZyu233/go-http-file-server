@@ -1,12 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+CYAN='\033[0;36m'
+BLUE='\033[0;34m'
+GREEN='\033[0;32m'
+YELLOW='\033[0;33m'
+RED='\033[0;31m'
+NC='\033[0m'
+
 REPO="VincentZyu233/go-http-file-server"
+echo -e "${CYAN}🔍 Checking latest release for ${REPO}...${NC}"
 LATEST_URL="$(curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/${REPO}/releases/latest")"
 TAG="${LATEST_URL##*/}"
 
 if [ -z "$TAG" ] || [ "$TAG" = "latest" ]; then
-  echo "Failed to fetch latest release tag" >&2
+  echo -e "${RED}❌ Failed to fetch latest release tag${NC}" >&2
   exit 1
 fi
 
@@ -21,12 +29,12 @@ else
 fi
 
 TMP_FILE="$(mktemp)"
-echo "Downloading ${URL} ..."
+echo -e "${BLUE}⬇️ Downloading ${URL} ...${NC}"
 curl -fL "$URL" -o "$TMP_FILE"
 chmod +x "$TMP_FILE"
 
 mv -f "$TMP_FILE" "${BIN_DIR}/go-http-file-server"
 ln -sf "${BIN_DIR}/go-http-file-server" "${BIN_DIR}/ghfs"
 
-echo "Installed ${TAG} to ${BIN_DIR}/go-http-file-server (alias: ghfs)"
-echo "Usage: ghfs [path]  (default: current directory)"
+echo -e "${GREEN}✅ Installed ${TAG} to ${BIN_DIR}/go-http-file-server (alias: ghfs)${NC}"
+echo -e "${YELLOW}💡 Usage: ghfs [path]  (default: current directory)${NC}"
