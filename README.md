@@ -1,24 +1,26 @@
 # 📁 go-http-file-server
 
+**English** | [简体中文](./README.zh-cn.md)
+
 ![Go Version](https://img.shields.io/badge/Go-%3E%3D%201.22-00ADD8?logo=go&logoColor=white)
 ![GitHub Release](https://img.shields.io/github/v/release/VincentZyu233/go-http-file-server?color=00ADD8)
 
-轻量、单二进制的 HTTP 文件浏览与下载服务（Go 标准库 + `embed` 前端）。
+A lightweight, single-binary HTTP file browser and download server built with Go standard library and an embedded frontend.
 
-## ✨ 特性
+## ✨ Features
 
-- 单文件零依赖部署，支持 HTTP `Range` 断点续传
-- 按名称、大小、修改时间升序 / 降序排序
-- 实时文件名搜索过滤、面包屑导航、一键复制 `wget` 下载指令
-- 跟随系统 / 白天 / 黑夜渐变主题切换，内置 `LXGW WenKai` / 系统字体切换
+- Single-binary zero-dependency deployment with native HTTP `Range` resume support
+- Sort by name, size, or modified time in ascending / descending order
+- Real-time filename search, breadcrumb navigation, and one-click `wget` command copy
+- Smooth System / Light / Dark theme switching and `LXGW WenKai` / System font toggle
 
-## 🖼️ 界面预览
+## 🖼️ Preview
 
 ![preview-dark](./preview/preview.dark.png)
 
-## 📦 一键安装（走本地代理 `127.0.0.1:7890`）
+## 📦 Quick Install (with local proxy `127.0.0.1:7890`)
 
-安装后会自动全局注册 `go-http-file-server` 与简写指令 `ghfs`。
+Automatically installs `go-http-file-server` and registers the `ghfs` alias globally.
 
 ### 🪟 PowerShell (Windows x64)
 
@@ -36,30 +38,30 @@ export HTTPS_PROXY="http://127.0.0.1:7890"
 curl -fsSL https://raw.githubusercontent.com/VincentZyu233/go-http-file-server/main/scripts/install.sh | bash
 ```
 
-## 🚀 使用
+## 🚀 Usage
 
 ```bash
-# 默认共享当前目录，端口 5245
+# Serve current directory on port 5245
 ghfs
 
-# 指定目录
+# Serve a specific directory
 ghfs /data/archive/packs
 
-# 完整参数
+# Full flags
 go-http-file-server --dir /data/archive/packs --port 5245
 ```
 
-常用参数：
-- `--dir`：要共享的目录（默认 `.`，也可直接作为位置参数 `ghfs <path>` 传入）
-- `--host`：监听地址（默认 `0.0.0.0`）
-- `--port`：监听端口（默认 `5245`）
-- `--version`：查看版本号
-- `--help`：查看帮助信息
+Flags:
+- `--dir`: directory to serve (default `.`, also accepted as positional argument `ghfs <path>`)
+- `--host`: listen host (default `0.0.0.0`)
+- `--port`: listen port (default `5245`)
+- `--version`: print version and exit
+- `--help`: show help message
 
-## 🛠️ 本地构建
+## 🛠️ Local Build
 
 ```bash
 python scripts/build.py
 ```
 
-产物会输出到 `build/` 目录（已加入 `.gitignore`），包含 `linux-amd64` 与 `windows-amd64.exe`，GitHub Actions Release CI 亦复用此脚本。
+Outputs `linux-amd64` and `windows-amd64.exe` binaries to `build/` (gitignored). GitHub Actions Release CI reuses the same script.
