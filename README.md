@@ -45,14 +45,14 @@ curl -fsSL https://raw.githubusercontent.com/VincentZyu233/go-http-file-server/m
 ghfs
 
 # Serve a specific directory
-ghfs /data/archive/packs
+ghfs --dir /data/archive/packs
 
 # Full flags
 go-http-file-server --dir /data/archive/packs --port 5245
 ```
 
 Flags:
-- `--dir`: directory to serve (default `.`, also accepted as positional argument `ghfs <path>`)
+- `--dir`: directory to serve (default `.`)
 - `--host`: listen host (default `0.0.0.0`)
 - `--port`: listen port (default `5245`)
 - `--version`: print version and exit
