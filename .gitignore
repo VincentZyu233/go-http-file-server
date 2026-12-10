@@ -6,4 +6,4 @@ build/
 bin/
 temp/
 .DS_Store
-AGENTS.md
+AGENT.LOCAL.md
