@@ -51,20 +51,20 @@ curl -fsSL https://raw.githubusercontent.com/VincentZyu233/go-http-file-server/m
 ## 🚀 Usage
 
 ```bash
-# Serve current directory on port 5245
+# Serve current directory on port 5246
 ghfs
 
 # Serve a specific directory
 ghfs --dir /data/archive/packs
 
 # Full flags
-go-http-file-server --dir /data/archive/packs --port 5245
+go-http-file-server --dir /data/archive/packs --port 5246
 ```
 
 Flags:
 - `--dir`: directory to serve (default `.`)
 - `--host`: listen host (default `0.0.0.0`)
-- `--port`: listen port (default `5245`)
+- `--port`: listen port (default `5246`)
 - `--version`: print version and exit
 - `--help`: show help message
 

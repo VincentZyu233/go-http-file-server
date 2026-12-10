@@ -89,10 +89,10 @@ type ListResponse struct {
 //  3. 从 embed 文件系统中取出 index.html 与静态资源；
 //  4. 组装带访问日志的 Handler，开始监听。
 func main() {
-	// 🎛️ 命令行参数：默认共享当前目录、监听所有网卡的 5245 端口。
+	// 🎛️ 命令行参数：默认共享当前目录、监听所有网卡的 5246 端口。
 	dir := flag.String("dir", ".", "directory to serve")
 	host := flag.String("host", "0.0.0.0", "listen host")
-	port := flag.Int("port", 5245, "listen port")
+	port := flag.Int("port", 5246, "listen port")
 	showVer := flag.Bool("version", false, "print version and exit")
 	flag.Parse()
 

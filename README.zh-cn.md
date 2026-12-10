@@ -51,20 +51,20 @@ curl -fsSL https://raw.githubusercontent.com/VincentZyu233/go-http-file-server/m
 ## 🚀 使用
 
 ```bash
-# 默认共享当前目录，端口 5245
+# 默认共享当前目录，端口 5246
 ghfs
 
 # 指定目录
 ghfs --dir /data/archive/packs
 
 # 完整参数
-go-http-file-server --dir /data/archive/packs --port 5245
+go-http-file-server --dir /data/archive/packs --port 5246
 ```
 
 常用参数：
 - `--dir`：要共享的目录（默认 `.`）
 - `--host`：监听地址（默认 `0.0.0.0`）
-- `--port`：监听端口（默认 `5245`）
+- `--port`：监听端口（默认 `5246`）
 - `--version`：查看版本号
 - `--help`：查看帮助信息
 
