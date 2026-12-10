@@ -19,7 +19,7 @@ A lightweight, single-binary HTTP file browser and download server built with Go
 
 ## 🖼️ Preview
 
-![preview-dark](./preview/preview.dark.png)
+![preview-dark](./preview/preview.webui.dark.png)
 
 ## 📦 Quick Install (with local proxy `127.0.0.1:7890`)
 

@@ -19,7 +19,7 @@
 
 ## 🖼️ 界面预览
 
-![preview-dark](./preview/preview.dark.png)
+![preview-dark](./preview/preview.webui.dark.png)
 
 ## 📦 一键安装（走本地代理 `127.0.0.1:7890`）
 
