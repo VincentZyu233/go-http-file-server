@@ -19,7 +19,13 @@
 
 ## 🖼️ 界面预览
 
-![preview-dark](./preview/preview.webui.filelist.dark.png)
+文件列表：
+
+![preview-filelist](./preview/preview.webui.filelist.dark.png)
+
+Markdown 预览：
+
+![preview-markdown](./preview/preview.webui.mdpreview.dark.png)
 
 ## 🖥️ 控制台输出
 

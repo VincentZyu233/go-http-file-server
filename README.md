@@ -19,7 +19,13 @@ A lightweight, single-binary HTTP file browser and download server built with Go
 
 ## 🖼️ Preview
 
-![preview-dark](./preview/preview.webui.filelist.dark.png)
+File list:
+
+![preview-filelist](./preview/preview.webui.filelist.dark.png)
+
+Markdown preview:
+
+![preview-markdown](./preview/preview.webui.mdpreview.dark.png)
 
 ## 🖥️ Console Output
 
