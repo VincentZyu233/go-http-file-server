@@ -3,8 +3,13 @@ const state = {
   items: [],
   sortBy: "name",
   sortOrder: "asc",
-  query: ""
+  query: "",
+  preview: null
 };
+
+const MAX_PREVIEW_BYTES = 5 * 1024 * 1024;
+const MD_RE = /\.(md|markdown)$/i;
+let previewToken = 0;
 
 const folderSVG = '<svg class="icon folder" viewBox="0 0 16 16" fill="currentColor"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"/></svg>';
 const fileSVG = '<svg class="icon" viewBox="0 0 16 16" fill="currentColor"><path d="M2 1.75C2 .784 2.784 0 3.75 0h6.586c.464 0 .909.184 1.237.513l2.914 2.914c.329.328.513.773.513 1.237v9.586A1.75 1.75 0 0 1 13.25 16h-9.5A1.75 1.75 0 0 1 2 14.25Zm1.75-.25a.25.25 0 0 0-.25.25v12.5c0 .138.112.25.25.25h9.5a.25.25 0 0 0 .25-.25V6h-2.75A1.75 1.75 0 0 1 9 4.25V1.5Zm6.75.062V4.25c0 .138.112.25.25.25h2.688l-.011-.013-2.914-2.914-.013-.011Z"/></svg>';
@@ -75,6 +80,43 @@ function formatTime(unixSec) {
 
 function encodePath(p) {
   return p.split("/").map(encodeURIComponent).join("/");
+}
+
+function normPath(p) {
+  const t = p.replace(/\/+$/, "");
+  if (t === "") return "/";
+  return t.startsWith("/") ? t : "/" + t;
+}
+
+function isMarkdown(name) {
+  return MD_RE.test(name);
+}
+
+function dirOf(absPath) {
+  const idx = absPath.lastIndexOf("/");
+  return idx <= 0 ? "/" : absPath.slice(0, idx + 1);
+}
+
+function previewHref(absPath) {
+  const dir = dirOf(absPath);
+  return encodePath(dir) + "?file=" + encodeURIComponent(absPath.slice(dir.length));
+}
+
+function resolveAbs(rel, baseDir) {
+  try {
+    const u = new URL(rel, window.location.origin + encodePath(baseDir));
+    return decodeURIComponent(u.pathname);
+  } catch {
+    return null;
+  }
+}
+
+function slugify(text) {
+  return text
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s_-]/gu, "")
+    .replace(/\s+/g, "-");
 }
 
 function showToast(msg) {
@@ -156,7 +198,14 @@ function renderList() {
         <td class="col-size">${sizeText}</td>
         <td class="col-time">${timeText}</td>
         <td class="col-act">
-          ${item.isDir ? "" : `<button class="copy-btn" type="button" data-url="${href}" data-name="${escapeHTML(item.name)}">复制</button>`}
+          ${
+            item.isDir
+              ? ""
+              : (isMarkdown(item.name)
+                  ? `<a class="preview-btn" href="${previewHref(fullPath)}" data-path="${escapeHTML(fullPath)}">预览</a>`
+                  : "") +
+                `<button class="copy-btn" type="button" data-url="${href}" data-name="${escapeHTML(item.name)}">复制</button>`
+          }
         </td>
       </tr>
     `;
@@ -208,13 +257,144 @@ async function loadDir(targetPath) {
   }
 }
 
+function buildMarkdownTemplate(absPath, raw) {
+  const dirty = marked.parse(raw, { gfm: true });
+  const clean = DOMPurify.sanitize(dirty, { USE_PROFILES: { html: true } });
+  const tpl = document.createElement("template");
+  tpl.innerHTML = clean;
+  const baseURL = new URL(encodePath(absPath), window.location.origin);
+
+  const used = new Set();
+  tpl.content.querySelectorAll("h1,h2,h3,h4,h5,h6").forEach((h) => {
+    const base = slugify(h.textContent) || "section";
+    let id = base;
+    for (let i = 1; used.has(id); i++) id = `${base}-${i}`;
+    used.add(id);
+    h.id = id;
+  });
+
+  tpl.content.querySelectorAll("img").forEach((img) => {
+    const src = img.getAttribute("src");
+    if (src) {
+      try {
+        img.setAttribute("src", new URL(src, baseURL).href);
+      } catch {}
+    }
+    img.setAttribute("loading", "lazy");
+    img.setAttribute("decoding", "async");
+  });
+
+  tpl.content.querySelectorAll("a").forEach((a) => {
+    const href = a.getAttribute("href");
+    if (!href || href.charAt(0) === "#") return;
+    let u;
+    try {
+      u = new URL(href, baseURL);
+    } catch {
+      return;
+    }
+    a.setAttribute("href", u.href);
+    if (u.origin !== window.location.origin) {
+      a.setAttribute("target", "_blank");
+      a.setAttribute("rel", "noopener noreferrer");
+    }
+  });
+
+  return tpl;
+}
+
+function paintPreview() {
+  const p = state.preview;
+  if (!p) return;
+  const article = document.getElementById("md-content");
+  if (p.source) {
+    const pre = document.createElement("pre");
+    pre.className = "md-source";
+    pre.textContent = p.raw;
+    article.replaceChildren(pre);
+  } else {
+    article.replaceChildren(p.template.content.cloneNode(true));
+  }
+}
+
+function showPreviewUI(absPath) {
+  const dir = dirOf(absPath);
+  const name = absPath.slice(dir.length);
+  document.getElementById("list-view").hidden = true;
+  document.getElementById("preview-view").hidden = false;
+  document.getElementById("search").hidden = true;
+  document.getElementById("item-count").hidden = true;
+  document.getElementById("preview-name").textContent = name;
+  document.getElementById("preview-name").title = name;
+  document.getElementById("preview-back").setAttribute("href", encodePath(dir));
+  const rawHref = encodePath(absPath);
+  document.getElementById("raw-link").setAttribute("href", rawHref);
+  const dl = document.getElementById("download-link");
+  dl.setAttribute("href", rawHref);
+  dl.setAttribute("download", name);
+  document.title = name;
+}
+
+function hidePreviewUI() {
+  document.getElementById("list-view").hidden = false;
+  document.getElementById("preview-view").hidden = true;
+  document.getElementById("search").hidden = false;
+  document.getElementById("item-count").hidden = false;
+}
+
+async function openPreview(absPath, push) {
+  const token = ++previewToken;
+  const dir = dirOf(absPath);
+  const name = absPath.slice(dir.length);
+
+  if (push) {
+    history.pushState({ path: normPath(dir), file: name }, "", previewHref(absPath));
+  }
+  state.preview = null;
+  showPreviewUI(absPath);
+  window.scrollTo({ top: 0 });
+
+  const article = document.getElementById("md-content");
+  const toggleBtn = document.getElementById("md-mode-toggle");
+  toggleBtn.disabled = true;
+  toggleBtn.textContent = "源码";
+  article.innerHTML = '<div class="md-status">加载中...</div>';
+
+  if (normPath(dir) !== state.path) {
+    await loadDir(normPath(dir));
+    if (token !== previewToken) return;
+  }
+  document.title = name;
+
+  try {
+    const resp = await fetch(encodePath(absPath), { cache: "no-store" });
+    if (token !== previewToken) return;
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const len = Number(resp.headers.get("content-length") || 0);
+    if (len > MAX_PREVIEW_BYTES) throw new Error("文件超过 5 MB，请直接下载");
+    const raw = await resp.text();
+    if (token !== previewToken) return;
+    if (raw.length > MAX_PREVIEW_BYTES) throw new Error("文件超过 5 MB，请直接下载");
+
+    state.preview = { absPath, raw, template: buildMarkdownTemplate(absPath, raw), source: false };
+    toggleBtn.disabled = false;
+    paintPreview();
+  } catch (err) {
+    if (token !== previewToken) return;
+    article.innerHTML = `<div class="md-status md-error">预览失败：${escapeHTML(err.message)}</div>`;
+  }
+}
+
 function navigate(targetPath, push) {
-  const norm = targetPath === "/" ? "/" : "/" + targetPath.replace(/^\/+|\/+$/g, "");
+  previewToken++;
+  state.preview = null;
+  hidePreviewUI();
+  const norm = normPath(targetPath);
   if (push) {
     const url = norm === "/" ? "/" : encodePath(norm) + "/";
     history.pushState({ path: norm }, "", url);
   }
-  loadDir(norm);
+  return loadDir(norm);
 }
 
 document.querySelectorAll("thead th[data-sort]").forEach((th) => {
@@ -230,17 +410,94 @@ document.querySelectorAll("thead th[data-sort]").forEach((th) => {
   });
 });
 
+document.getElementById("file-list").addEventListener("click", (e) => {
+  const a = e.target.closest(".preview-btn");
+  if (!a) return;
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  openPreview(a.getAttribute("data-path"), true);
+});
+
+document.getElementById("md-mode-toggle").addEventListener("click", () => {
+  if (!state.preview) return;
+  state.preview.source = !state.preview.source;
+  document.getElementById("md-mode-toggle").textContent = state.preview.source ? "渲染" : "源码";
+  paintPreview();
+});
+
+document.getElementById("copy-md-link").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(window.location.href);
+    showToast("已复制预览链接");
+  } catch {
+    showToast("复制失败");
+  }
+});
+
+document.getElementById("preview-back").addEventListener("click", (e) => {
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  navigate(state.path, true);
+});
+
+document.getElementById("md-content").addEventListener("click", (e) => {
+  const a = e.target.closest("a");
+  if (!a) return;
+  const href = a.getAttribute("href") || "";
+  if (!href || href.charAt(0) === "#") return;
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  let u;
+  try {
+    u = new URL(a.href, window.location.href);
+  } catch {
+    return;
+  }
+  if (u.origin !== window.location.origin) return;
+  let pathname;
+  try {
+    pathname = decodeURIComponent(u.pathname);
+  } catch {
+    pathname = u.pathname;
+  }
+  if (isMarkdown(pathname)) {
+    e.preventDefault();
+    openPreview(pathname, true);
+  } else if (pathname.endsWith("/")) {
+    e.preventDefault();
+    navigate(pathname, true);
+  }
+});
+
 document.getElementById("search").addEventListener("input", (e) => {
   state.query = e.target.value;
   renderList();
 });
 
 window.addEventListener("popstate", () => {
-  const p = decodeURIComponent(window.location.pathname).replace(/\/+$/, "") || "/";
-  loadDir(p);
+  let p;
+  try {
+    p = decodeURIComponent(window.location.pathname);
+  } catch {
+    p = window.location.pathname;
+  }
+  p = normPath(p);
+  const file = new URLSearchParams(window.location.search).get("file");
+  if (file) {
+    const abs = resolveAbs(file, p === "/" ? "/" : p + "/");
+    if (abs) {
+      openPreview(abs, false);
+      return;
+    }
+  }
+  navigate(p, false);
 });
 
 initTheme();
 initFont();
-const initPath = decodeURIComponent(window.location.pathname).replace(/\/+$/, "") || "/";
-loadDir(initPath);
+const initPath = normPath(decodeURIComponent(window.location.pathname));
+const initialFile = new URLSearchParams(window.location.search).get("file");
+loadDir(initPath).then(() => {
+  if (!initialFile) return;
+  const abs = resolveAbs(initialFile, initPath === "/" ? "/" : initPath + "/");
+  if (abs) openPreview(abs, false);
+});

@@ -13,6 +13,7 @@ A lightweight, single-binary HTTP file browser and download server built with Go
 - Single-binary zero-dependency deployment with native HTTP `Range` resume support
 - Sort by name, size, or modified time in ascending / descending order
 - Real-time filename search, breadcrumb navigation, and one-click `wget` command copy
+- Built-in Markdown preview: GFM essentials, relative image/link resolution, raw-source toggle (client-side rendering, 5 MB limit)
 - Smooth System / Light / Dark theme switching and `LXGW WenKai` / System font toggle
 
 ## 🖼️ Preview
@@ -71,7 +72,7 @@ Flags:
 | Path | Method | Description |
 | :--- | :--- | :--- |
 | `/api/list?path=/` | `GET` | Return directory listing JSON (`path`, `title`, `items`) |
-| `/__ghfs/*` | `GET` | Serve embedded frontend static assets (`style.css`, `app.js`) |
+| `/__ghfs/*` | `GET` | Serve embedded frontend static assets (`style.css`, `app.js`, `vendor/*`) |
 | `/*` | `GET` / `HEAD` | Serve `index.html` for directories, or file content with `Range` support |
 
 Example response from `/api/list`:

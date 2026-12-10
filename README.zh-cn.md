@@ -13,6 +13,7 @@
 - 单文件零依赖部署，支持 HTTP `Range` 断点续传
 - 按名称、大小、修改时间升序 / 降序排序
 - 实时文件名搜索过滤、面包屑导航、一键复制 `wget` 下载指令
+- 内置 Markdown 预览：GFM 常用语法、相对图片 / 链接解析、源码切换（浏览器端渲染，单文件 5 MB 上限）
 - 跟随系统 / 白天 / 黑夜渐变主题切换，内置 `LXGW WenKai` / 系统字体切换
 
 ## 🖼️ 界面预览
@@ -71,7 +72,7 @@ go-http-file-server --dir /data/archive/packs --port 5245
 | 路径 | 方法 | 说明 |
 | :--- | :--- | :--- |
 | `/api/list?path=/` | `GET` | 返回目录列表 JSON（`path`、`title`、`items`） |
-| `/__ghfs/*` | `GET` | 提供内置前端静态资源（`style.css`、`app.js`） |
+| `/__ghfs/*` | `GET` | 提供内置前端静态资源（`style.css`、`app.js`、`vendor/*`） |
 | `/*` | `GET` / `HEAD` | 目录返回 `index.html`，文件通过 `http.ServeFile` 下载（支持 `Range`） |
 
 `/api/list` 返回示例：
