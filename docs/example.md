@@ -75,7 +75,7 @@ console.log(`answer = ${answer}`);
 
 相对路径（相对当前 md 文件，向上两级到 `preview/`）：
 
-![相对路径图片](../preview/preview.webui.dark.png)
+![相对路径图片](../preview/preview.webui.filelist.dark.png)
 
 远程图片（均来自官网域名）：
 

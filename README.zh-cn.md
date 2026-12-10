@@ -19,7 +19,7 @@
 
 ## 🖼️ 界面预览
 
-![preview-dark](./preview/preview.webui.dark.png)
+![preview-dark](./preview/preview.webui.filelist.dark.png)
 
 ## 🖥️ 控制台输出
 
