@@ -457,6 +457,39 @@ tbody tr:hover {
   overflow-x: auto;
 }
 
+.markdown-body .md-pre-wrap {
+  position: relative;
+  margin: 0 0 1em;
+}
+
+.markdown-body .md-pre-wrap pre {
+  margin: 0;
+  padding-right: 64px;
+}
+
+.code-copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 2px 8px;
+  font-family: var(--font-active);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.code-copy-btn:hover {
+  color: var(--text);
+  border-color: var(--text-muted);
+  opacity: 1;
+}
+
 .markdown-body pre code {
   padding: 0;
   font-size: 12.5px;

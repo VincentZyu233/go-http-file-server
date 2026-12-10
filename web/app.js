@@ -9,6 +9,18 @@ const state = {
 
 const MAX_PREVIEW_BYTES = 5 * 1024 * 1024;
 const MD_RE = /\.(md|markdown)$/i;
+const TEXT_EXTS = new Set([
+  "txt", "log", "json", "jsonl", "yaml", "yml", "toml", "ini", "conf", "cfg", "env",
+  "csv", "tsv", "xml", "html", "htm", "css", "js", "mjs", "cjs", "ts", "jsx", "tsx",
+  "vue", "svelte", "go", "py", "rs", "c", "h", "cc", "cpp", "hpp", "java", "kt",
+  "swift", "rb", "php", "sh", "bash", "zsh", "fish", "ps1", "bat", "cmd", "sql",
+  "lua", "pl", "r", "scala", "gradle", "properties", "dockerfile", "makefile",
+  "mod", "sum", "lock", "patch", "diff", "proto", "hcl", "tf", "tmpl", "tpl", "tex"
+]);
+const TEXT_NAMES = new Set([
+  ".gitignore", ".gitattributes", ".editorconfig", ".env",
+  "license", "licence", "makefile", "dockerfile", "readme", "changelog", "authors", "notice"
+]);
 let previewToken = 0;
 
 const folderSVG = '<svg class="icon folder" viewBox="0 0 16 16" fill="currentColor"><path d="M1.75 1A1.75 1.75 0 0 0 0 2.75v10.5C0 14.216.784 15 1.75 15h12.5A1.75 1.75 0 0 0 16 13.25v-8.5A1.75 1.75 0 0 0 14.25 3H7.5a.25.25 0 0 1-.2-.1l-.9-1.2C6.07 1.26 5.55 1 5 1H1.75Z"/></svg>';
@@ -90,6 +102,17 @@ function normPath(p) {
 
 function isMarkdown(name) {
   return MD_RE.test(name);
+}
+
+function isText(name) {
+  const lower = name.toLowerCase();
+  if (TEXT_NAMES.has(lower)) return true;
+  const dot = lower.lastIndexOf(".");
+  return dot >= 0 && TEXT_EXTS.has(lower.slice(dot + 1));
+}
+
+function isPreviewable(name) {
+  return isMarkdown(name) || isText(name);
 }
 
 function dirOf(absPath) {
@@ -201,7 +224,7 @@ function renderList() {
           ${
             item.isDir
               ? ""
-              : (isMarkdown(item.name)
+              : (isPreviewable(item.name)
                   ? `<a class="preview-btn" href="${previewHref(fullPath)}" data-path="${escapeHTML(fullPath)}">预览</a>`
                   : "") +
                 `<button class="copy-btn" type="button" data-url="${href}" data-name="${escapeHTML(item.name)}">复制</button>`
@@ -257,6 +280,18 @@ async function loadDir(targetPath) {
   }
 }
 
+function addCopyButton(pre) {
+  const wrap = document.createElement("div");
+  wrap.className = "md-pre-wrap";
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "code-copy-btn";
+  btn.textContent = "复制";
+  wrap.appendChild(btn);
+}
+
 function buildMarkdownTemplate(absPath, raw) {
   const dirty = marked.parse(raw, { gfm: true });
   const clean = DOMPurify.sanitize(dirty, { USE_PROFILES: { html: true } });
@@ -300,6 +335,18 @@ function buildMarkdownTemplate(absPath, raw) {
     }
   });
 
+  tpl.content.querySelectorAll("pre").forEach(addCopyButton);
+
+  return tpl;
+}
+
+function buildPlainTemplate(raw) {
+  const tpl = document.createElement("template");
+  const pre = document.createElement("pre");
+  pre.className = "md-source";
+  pre.textContent = raw;
+  tpl.content.appendChild(pre);
+  addCopyButton(pre);
   return tpl;
 }
 
@@ -346,6 +393,7 @@ async function openPreview(absPath, push) {
   const token = ++previewToken;
   const dir = dirOf(absPath);
   const name = absPath.slice(dir.length);
+  const markdown = isMarkdown(name);
 
   if (push) {
     history.pushState({ path: normPath(dir), file: name }, "", previewHref(absPath));
@@ -356,6 +404,7 @@ async function openPreview(absPath, push) {
 
   const article = document.getElementById("md-content");
   const toggleBtn = document.getElementById("md-mode-toggle");
+  toggleBtn.hidden = !markdown;
   toggleBtn.disabled = true;
   toggleBtn.textContent = "源码";
   article.innerHTML = '<div class="md-status">加载中...</div>';
@@ -375,9 +424,15 @@ async function openPreview(absPath, push) {
     const raw = await resp.text();
     if (token !== previewToken) return;
     if (raw.length > MAX_PREVIEW_BYTES) throw new Error("文件超过 5 MB，请直接下载");
+    if (raw.includes("\u0000")) throw new Error("疑似二进制文件，请直接下载");
 
-    state.preview = { absPath, raw, template: buildMarkdownTemplate(absPath, raw), source: false };
-    toggleBtn.disabled = false;
+    state.preview = {
+      absPath,
+      raw,
+      template: markdown ? buildMarkdownTemplate(absPath, raw) : buildPlainTemplate(raw),
+      source: false
+    };
+    toggleBtn.disabled = !markdown;
     paintPreview();
   } catch (err) {
     if (token !== previewToken) return;
@@ -459,12 +514,25 @@ document.getElementById("md-content").addEventListener("click", (e) => {
   } catch {
     pathname = u.pathname;
   }
-  if (isMarkdown(pathname)) {
+  if (isPreviewable(pathname)) {
     e.preventDefault();
     openPreview(pathname, true);
   } else if (pathname.endsWith("/")) {
     e.preventDefault();
     navigate(pathname, true);
+  }
+});
+
+document.getElementById("md-content").addEventListener("click", async (e) => {
+  const btn = e.target.closest(".code-copy-btn");
+  if (!btn) return;
+  const pre = btn.parentElement && btn.parentElement.querySelector("pre");
+  if (!pre) return;
+  try {
+    await navigator.clipboard.writeText(pre.textContent);
+    showToast("已复制代码");
+  } catch {
+    showToast("复制失败");
   }
 });
 

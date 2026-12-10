@@ -13,7 +13,8 @@ A lightweight, single-binary HTTP file browser and download server built with Go
 - Single-binary zero-dependency deployment with native HTTP `Range` resume support
 - Sort by name, size, or modified time in ascending / descending order
 - Real-time filename search, breadcrumb navigation, and one-click `wget` command copy
-- Built-in Markdown preview: GFM essentials, relative image/link resolution, raw-source toggle (client-side rendering, 5 MB limit)
+- Built-in Markdown preview: GFM essentials, relative image/link resolution, raw-source toggle, per-block copy buttons (client-side rendering, 5 MB limit)
+- Colorful access logs with status-code colors, status emoji, and a friendly startup banner
 - Smooth System / Light / Dark theme switching and `LXGW WenKai` / System font toggle
 
 ## 🖼️ Preview
