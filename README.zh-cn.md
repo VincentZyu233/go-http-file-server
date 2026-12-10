@@ -21,6 +21,12 @@
 
 ![preview-dark](./preview/preview.webui.dark.png)
 
+## 🖥️ 控制台输出
+
+彩色启动横幅、`--help` 输出与访问日志（状态码配色 + emoji）：
+
+![console-log](./preview/preview.console.log.png)
+
 ## 📦 一键安装（走本地代理 `127.0.0.1:7890`）
 
 安装后会自动全局注册 `go-http-file-server` 与简写指令 `ghfs`。

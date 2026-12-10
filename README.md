@@ -21,6 +21,12 @@ A lightweight, single-binary HTTP file browser and download server built with Go
 
 ![preview-dark](./preview/preview.webui.dark.png)
 
+## 🖥️ Console Output
+
+Colorful startup banner, `--help` output and access logs (status colors + emoji):
+
+![console-log](./preview/preview.console.log.png)
+
 ## 📦 Quick Install (with local proxy `127.0.0.1:7890`)
 
 Automatically installs `go-http-file-server` and registers the `ghfs` alias globally.
