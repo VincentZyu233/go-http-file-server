@@ -8,7 +8,7 @@ YELLOW='\033[0;33m'
 RED='\033[0;31m'
 NC='\033[0m'
 
-REPO="VincentZyu233/go-http-file-server"
+REPO="VincentZyuApps/go-http-file-server"
 echo -e "${CYAN}🔍 Checking latest release for ${REPO}...${NC}"
 LATEST_URL="$(curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/${REPO}/releases/latest")"
 TAG="${LATEST_URL##*/}"

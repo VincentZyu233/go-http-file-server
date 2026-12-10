@@ -4,7 +4,7 @@
 > **[📖 简体中文(大陆)](README.zh-cn.md)**
 
 ![Go Version](https://img.shields.io/badge/Go-%3E%3D%201.22-00ADD8?logo=go&logoColor=white)
-![GitHub Release](https://img.shields.io/github/v/release/VincentZyu233/go-http-file-server?color=00ADD8)
+![GitHub Release](https://img.shields.io/github/v/release/VincentZyuApps/go-http-file-server?color=00ADD8)
 
 轻量、单二进制的 HTTP 文件浏览与下载服务（Go 标准库 + `embed` 前端）。
 
@@ -30,7 +30,7 @@
 ```powershell
 $env:HTTP_PROXY="http://127.0.0.1:7890"
 $env:HTTPS_PROXY="http://127.0.0.1:7890"
-irm https://raw.githubusercontent.com/VincentZyu233/go-http-file-server/main/scripts/install.ps1 | iex
+irm https://raw.githubusercontent.com/VincentZyuApps/go-http-file-server/main/scripts/install.ps1 | iex
 ```
 
 ### 🐧 Bash (Linux x64)
@@ -38,14 +38,14 @@ irm https://raw.githubusercontent.com/VincentZyu233/go-http-file-server/main/scr
 ```bash
 export HTTP_PROXY="http://127.0.0.1:7890"
 export HTTPS_PROXY="http://127.0.0.1:7890"
-curl -fsSL https://raw.githubusercontent.com/VincentZyu233/go-http-file-server/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/VincentZyuApps/go-http-file-server/main/scripts/install.sh | bash
 ```
 
 > [!TIP]
 > 如果你已经配置好了 `proxychains4`，可以直接使用：
 >
 > ```bash
-> proxychains4 curl -fsSL https://raw.githubusercontent.com/VincentZyu233/go-http-file-server/main/scripts/install.sh | proxychains4 bash
+> proxychains4 curl -fsSL https://raw.githubusercontent.com/VincentZyuApps/go-http-file-server/main/scripts/install.sh | proxychains4 bash
 > ```
 
 ## 🚀 使用

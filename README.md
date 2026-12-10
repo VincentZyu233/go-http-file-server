@@ -4,7 +4,7 @@
 > **[📖 简体中文(大陆)](README.zh-cn.md)**
 
 ![Go Version](https://img.shields.io/badge/Go-%3E%3D%201.22-00ADD8?logo=go&logoColor=white)
-![GitHub Release](https://img.shields.io/github/v/release/VincentZyu233/go-http-file-server?color=00ADD8)
+![GitHub Release](https://img.shields.io/github/v/release/VincentZyuApps/go-http-file-server?color=00ADD8)
 
 A lightweight, single-binary HTTP file browser and download server built with Go standard library and an embedded frontend.
 
@@ -30,7 +30,7 @@ Automatically installs `go-http-file-server` and registers the `ghfs` alias glob
 ```powershell
 $env:HTTP_PROXY="http://127.0.0.1:7890"
 $env:HTTPS_PROXY="http://127.0.0.1:7890"
-irm https://raw.githubusercontent.com/VincentZyu233/go-http-file-server/main/scripts/install.ps1 | iex
+irm https://raw.githubusercontent.com/VincentZyuApps/go-http-file-server/main/scripts/install.ps1 | iex
 ```
 
 ### 🐧 Bash (Linux x64)
@@ -38,14 +38,14 @@ irm https://raw.githubusercontent.com/VincentZyu233/go-http-file-server/main/scr
 ```bash
 export HTTP_PROXY="http://127.0.0.1:7890"
 export HTTPS_PROXY="http://127.0.0.1:7890"
-curl -fsSL https://raw.githubusercontent.com/VincentZyu233/go-http-file-server/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/VincentZyuApps/go-http-file-server/main/scripts/install.sh | bash
 ```
 
 > [!TIP]
 > If you already have `proxychains4` configured, you can run directly:
 >
 > ```bash
-> proxychains4 curl -fsSL https://raw.githubusercontent.com/VincentZyu233/go-http-file-server/main/scripts/install.sh | proxychains4 bash
+> proxychains4 curl -fsSL https://raw.githubusercontent.com/VincentZyuApps/go-http-file-server/main/scripts/install.sh | proxychains4 bash
 > ```
 
 ## 🚀 Usage

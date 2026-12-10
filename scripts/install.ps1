@@ -1,6 +1,6 @@
 ﻿$ErrorActionPreference = "Stop"
 
-$Repo = "VincentZyu233/go-http-file-server"
+$Repo = "VincentZyuApps/go-http-file-server"
 Write-Host "🔍 Checking latest release for $Repo..." -ForegroundColor Cyan
 $Resp = Invoke-WebRequest -Uri "https://github.com/$Repo/releases/latest" -MaximumRedirection 0 -ErrorAction SilentlyContinue
 if ($Resp -and $Resp.Headers.Location) {
