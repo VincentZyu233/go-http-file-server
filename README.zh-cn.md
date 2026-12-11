@@ -19,13 +19,19 @@
 
 ## 🖼️ 界面预览
 
+白天与黑夜主题对比。
+
 文件列表：
 
-![preview-filelist](./preview/preview.webui.filelist.dark.png)
+| ☀️ 白天 | 🌙 黑夜 |
+| :---: | :---: |
+| ![preview-filelist-light](./preview/preview.webui.filelist.light.png) | ![preview-filelist-dark](./preview/preview.webui.filelist.dark.png) |
 
 Markdown 预览：
 
-![preview-markdown](./preview/preview.webui.mdpreview.dark.png)
+| ☀️ 白天 | 🌙 黑夜 |
+| :---: | :---: |
+| ![preview-markdown-light](./preview/preview.webui.mdpreview.light.png) | ![preview-markdown-dark](./preview/preview.webui.mdpreview.dark.png) |
 
 ## 🖥️ 控制台输出
 
